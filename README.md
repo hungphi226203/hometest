@@ -69,7 +69,7 @@ docker run --rm \
 | `GEMINI_API_KEY` | _(required)_ | Google AI Studio API key |
 | `ZENDESK_BASE_URL` | `https://support.optisigns.com` | Help Center URL |
 | `MAX_ARTICLES` | `0` (all) | Cap fetch count, 0 = unlimited |
-| `DOCS_DIR` | `data/docs` | Local output directory for `.md` files |
+| `DOCS_DIR` | `data` | Local output directory for `.md` files |
 | `STATE_FILE` | `state/state.json` | Delta state manifest (sha256 + file_uri) |
 | `BOT_MAX_FILES` | `20` | Max doc files passed into bot context |
 | `LOG_LEVEL` | `INFO` | `DEBUG` / `INFO` / `WARNING` |
