@@ -28,7 +28,6 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: state/
-          # restore-keys tim cache gan nhat bat dau bang "sync-state-"
           key: sync-state-latest
           restore-keys: sync-state-
 
@@ -47,5 +46,4 @@ jobs:
         if: always()
         with:
           path: state/
-          # dung run_id de tao key moi moi lan, restore-keys se tim duoc
           key: sync-state-${{ github.run_id }}
