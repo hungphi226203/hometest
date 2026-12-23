@@ -3,7 +3,7 @@ name: daily-sync
 on:
   schedule:
     - cron: "0 2 * * *"   # 02:00 UTC moi ngay
-  workflow_dispatch:        # cho phep chay thu cong
+  workflow_dispatch:       
 
 jobs:
   sync:
