@@ -76,8 +76,23 @@ Thêm secret `GEMINI_API_KEY` vào repo: **Settings → Secrets → Actions → 
 
 Chạy thủ công: **Actions → daily-sync → Run workflow**.
 
-_(Thêm link Actions run sau khi push repo)_
+✅ [daily-sync #1 — success](https://github.com/hungphi226203/hometest/actions/runs/51244322352)
 
-## Bot screenshot
+## Bot demo
 
-_(Them anh output ask_bot.py sau khi chay thu)_
+```
+Question : How do I add a YouTube video?
+Doc files: 20 / 399 loaded into context
+------------------------------------------------------------
+Here is how to use and add YouTube content in OptiSigns:
+* Go to the OptiSigns portal, navigate to Files/Assets, and select Apps
+  (Source: https://support.optisigns.com/hc/en-us/articles/360051014713)
+* Search for YouTube and select the YouTube app
+  (Source: https://support.optisigns.com/hc/en-us/articles/360051014713)
+* Enter a name and paste the URL of the YouTube video, playlist, or live stream
+  (Source: https://support.optisigns.com/hc/en-us/articles/360051014713)
+* Click Save to add the asset to your library
+  (Source: https://support.optisigns.com/hc/en-us/articles/360051014713)
+* Deploy the YouTube app to your screen via screen settings -> Asset -> select your YouTube asset
+  (Source: https://support.optisigns.com/hc/en-us/articles/360051014713)
+```
