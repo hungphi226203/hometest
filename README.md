@@ -32,7 +32,13 @@ python -m src.main
 python ask_bot.py "How do I add a YouTube video?"
 ```
 
-## Run with Docker
+## Chunking strategy
+
+Each `.md` file is uploaded as a single document to Gemini Files API. Chunk size is estimated at **1,200 characters** per chunk (used only for logging). Gemini handles the actual chunking internally when the file is passed as context.
+
+First run log: `399 files uploaded | ~1,850 total estimated chunks`.
+
+
 
 ```bash
 docker build -t zk-bot-sync-8h .

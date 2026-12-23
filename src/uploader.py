@@ -66,6 +66,7 @@ def sync_files(
     client = _get_client()
 
     added = updated = deleted = errors = 0
+    total_chunks = 0
     current_ids = {str(a["id"]) for a in to_write}
     skipped = sum(1 for aid in state if aid not in current_ids)
 
@@ -98,9 +99,11 @@ def sync_files(
             }
             if is_new:
                 added += 1
+                total_chunks += chunks
                 logger.info("  added:   %s (~%d chunks)", filename, chunks)
             else:
                 updated += 1
+                total_chunks += chunks
                 logger.info("  updated: %s (~%d chunks)", filename, chunks)
         except Exception as exc:
             logger.error("  error uploading %s: %s", filename, exc)
@@ -122,5 +125,9 @@ def sync_files(
     logger.info(
         "Result: added=%d | updated=%d | skipped=%d | deleted=%d | errors=%d",
         added, updated, skipped, deleted, errors,
+    )
+    logger.info(
+        "Chunks: total_embedded=%d | chunk_size=1200chars",
+        total_chunks,
     )
     return state
