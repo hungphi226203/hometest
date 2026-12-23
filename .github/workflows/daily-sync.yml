@@ -1,0 +1,54 @@
+name: daily-sync
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC moi ngay
+  workflow_dispatch:        # cho phep chay thu cong
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('requirements.txt') }}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore state
+        uses: actions/cache@v4
+        with:
+          path: |
+            state/
+            data/
+          key: sync-state-${{ github.run_id }}
+          restore-keys: sync-state-
+
+      - name: Run sync
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ZENDESK_BASE_URL: https://support.optisigns.com
+          DOCS_DIR: data/docs
+          STATE_FILE: state/state.json
+          LOG_LEVEL: INFO
+        run: python -m src.main
+
+      - name: Save state
+        uses: actions/cache@v4
+        with:
+          path: |
+            state/
+            data/
+          key: sync-state-${{ github.run_id }}
