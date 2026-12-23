@@ -28,10 +28,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: state/
-          key: sync-state-${{ github.run_id }}
+          # restore-keys tim cache gan nhat bat dau bang "sync-state-"
+          key: sync-state-latest
           restore-keys: sync-state-
 
-      - name: Run sync
+      - name: Install dependencies and run sync
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ZENDESK_BASE_URL: https://support.optisigns.com
@@ -43,6 +44,8 @@ jobs:
 
       - name: Save state for next run
         uses: actions/cache/save@v4
+        if: always()
         with:
           path: state/
+          # dung run_id de tao key moi moi lan, restore-keys se tim duoc
           key: sync-state-${{ github.run_id }}
