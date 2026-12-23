@@ -24,15 +24,10 @@ jobs:
           path: ~/.cache/pip
           key: pip-${{ hashFiles('requirements.txt') }}
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Restore state
-        uses: actions/cache@v4
+      - name: Restore state from previous run
+        uses: actions/cache/restore@v4
         with:
-          path: |
-            state/
-            data/
+          path: state/
           key: sync-state-${{ github.run_id }}
           restore-keys: sync-state-
 
@@ -40,15 +35,14 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ZENDESK_BASE_URL: https://support.optisigns.com
-          DOCS_DIR: data/docs
+          DOCS_DIR: data
           STATE_FILE: state/state.json
+          MAX_ARTICLES: "77"
           LOG_LEVEL: INFO
-        run: python -m src.main
+        run: pip install -r requirements.txt && python -m src.main
 
-      - name: Save state
-        uses: actions/cache@v4
+      - name: Save state for next run
+        uses: actions/cache/save@v4
         with:
-          path: |
-            state/
-            data/
+          path: state/
           key: sync-state-${{ github.run_id }}
