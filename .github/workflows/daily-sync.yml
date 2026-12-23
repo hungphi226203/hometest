@@ -38,7 +38,7 @@ jobs:
           ZENDESK_BASE_URL: https://support.optisigns.com
           DOCS_DIR: data
           STATE_FILE: state/state.json
-          MAX_ARTICLES: "77"
+          MAX_ARTICLES: "0"
           LOG_LEVEL: INFO
         run: pip install -r requirements.txt && python -m src.main
 
