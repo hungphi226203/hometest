@@ -1,4 +1,4 @@
-# zk-bot-sync-8h
+# hometest - mini clone bot
 
 Scrapes the OptiSigns public Help Center, converts articles to Markdown, uploads them to **Gemini Files API**, and tracks changes with a local state file. Runs once and exits — designed for a daily cron job.
 
