@@ -3,29 +3,26 @@ name: daily-sync
 on:
   schedule:
     - cron: "30 9 * * *"   # 09:30 UTC = 16:30 VN moi ngay
-  workflow_dispatch:        # cho phep chay thu cong
+  workflow_dispatch:
 
 jobs:
   sync:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Restore state from previous run
+      - name: Restore state
         uses: actions/cache/restore@v4
         with:
           path: state/
           key: sync-state-latest
           restore-keys: sync-state-
 
-      - name: Build Docker image
-        run: docker build -t zk-bot-sync-8h .
-
-      - name: Run sync in Docker
+      - name: Build and run Docker
         run: |
           mkdir -p state data
+          docker build -t zk-bot-sync-8h .
           docker run --rm \
             -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} \
             -e ZENDESK_BASE_URL=https://support.optisigns.com \
@@ -37,7 +34,7 @@ jobs:
             -v ${{ github.workspace }}/data:/app/data \
             zk-bot-sync-8h
 
-      - name: Save state for next run
+      - name: Save state
         uses: actions/cache/save@v4
         if: always()
         with:
