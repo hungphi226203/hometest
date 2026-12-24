@@ -1,103 +1,69 @@
 """
-OptiBot chat CLI - gõ câu hỏi, nhận trả lời, gõ 'exit' để thoát.
-Chạy: python chat.py
+OptiBot CLI, tra loi tu File Search Store.
+  python chat.py "How do I add a YouTube video?"   # mot cau
+  python chat.py                                   # chat, go 'exit' de thoat
 """
-import json
 import os
-from pathlib import Path
-from dotenv import load_dotenv
-from google import genai
+import sys
+
 from google.genai import types
 
-load_dotenv()
+from src import store
 
 SYSTEM_PROMPT = """You are OptiBot, the customer-support bot for OptiSigns.com.
-Tone: helpful, factual, concise.
-Only answer using the uploaded docs.
-Max 5 bullet points; else link to the doc.
-Cite up to 3 "Article URL:" lines per reply."""
+• Tone: helpful, factual, concise.
+• Only answer using the uploaded docs.
+• Max 5 bullet points; else link to the doc.
+• Cite up to 3 "Article URL:" lines per reply."""
 
-STATE_FILE  = os.getenv("STATE_FILE", "state/state.json")
-MAX_FILES   = int(os.getenv("BOT_MAX_FILES", "20"))
+MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
-# --- Doc file_uri tu state ---
-if not Path(STATE_FILE).exists():
-    print("ERROR: state file not found. Run 'python -m src.main' first.")
-    raise SystemExit(1)
 
-with open(STATE_FILE, encoding="utf-8") as f:
-    state = json.load(f)
+def with_citations(response) -> str:
+    """Chunk giua bai khong chua dong URL, nen lay URL tu metadata khi model khong cite."""
+    answer = response.text or "(no answer)"
+    if "Article URL:" in answer:
+        return answer
+    grounding = response.candidates[0].grounding_metadata if response.candidates else None
+    urls = []
+    for chunk in (grounding and grounding.grounding_chunks) or []:
+        context = chunk.retrieved_context
+        for meta in (context and context.custom_metadata) or []:
+            if meta.key == "url" and meta.string_value not in urls:
+                urls.append(meta.string_value)
+    return "\n".join([answer, "", *(f"Article URL: {u}" for u in urls[:3])]).rstrip()
 
-file_uris = [v["file_uri"] for v in state.values() if v.get("file_uri")][:MAX_FILES]
 
-if not file_uris:
-    print("ERROR: No file_uri in state. Run 'python -m src.main' first.")
-    raise SystemExit(1)
+def main() -> None:
+    client = store.get_client()
+    docs = store.find_store(client)
+    if not docs:
+        sys.exit("No File Search Store yet. Run 'python main.py' first.")
 
-file_parts = [
-    types.Part(file_data=types.FileData(file_uri=uri, mime_type="text/plain"))
-    for uri in file_uris
-]
-
-client  = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-history = []  # luu lich su chat
-
-print("=" * 60)
-print("  OptiBot — OptiSigns support assistant")
-print(f"  Docs loaded: {len(file_uris)} / {len(state)}")
-print("  Type 'exit' to quit.")
-print("=" * 60)
-
-while True:
-    try:
-        user_input = input("\nYou: ").strip()
-    except (EOFError, KeyboardInterrupt):
-        print("\nBye!")
-        break
-
-    if not user_input:
-        continue
-    if user_input.lower() in ("exit", "quit", "q"):
-        print("Bye!")
-        break
-
-    # Build contents: file parts chi o turn dau, sau do dung history
-    if not history:
-        contents = [
-            types.Content(
-                role="user",
-                parts=[*file_parts, types.Part(text=user_input)],
-            )
-        ]
-    else:
-        contents = history + [
-            types.Content(role="user", parts=[types.Part(text=user_input)])
-        ]
-
-    try:
-        resp = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=contents,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-            ),
-        )
-        answer = resp.text
-    except Exception as exc:
-        print(f"Error: {exc}")
-        continue
-
-    print(f"\nOptiBot: {answer}")
-
-    # Luu vao history (khong luu file_parts de tranh qua lon)
-    if not history:
-        history.append(
-            types.Content(role="user", parts=[types.Part(text=user_input)])
-        )
-    else:
-        history.append(
-            types.Content(role="user", parts=[types.Part(text=user_input)])
-        )
-    history.append(
-        types.Content(role="model", parts=[types.Part(text=answer)])
+    chat = client.chats.create(
+        model=MODEL,
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            tools=[types.Tool(file_search=types.FileSearch(file_search_store_names=[docs.name]))],
+        ),
     )
+
+    def ask(question: str) -> None:
+        print(f"\nOptiBot: {with_citations(chat.send_message(question))}")
+
+    if len(sys.argv) > 1:
+        ask(" ".join(sys.argv[1:]))
+        return
+    while True:
+        try:
+            question = input("\nYou: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            break
+        if question.lower() in ("exit", "quit", "q"):
+            break
+        if question:
+            ask(question)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-requests==2.31.0
+requests==2.32.5
 markdownify==0.11.6
 python-dotenv==1.0.0
-google-genai>=0.8.0
+google-genai==3.12.0
