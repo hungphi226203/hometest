@@ -23,6 +23,12 @@ docker build -t hometest .
 docker run --rm -e API_KEY=... hometest         # same as: ... hometest main.py
 ```
 
+## Sample answer
+
+Asked through `chat.py`, which queries the File Search Store:
+
+![OptiBot answering "How do I add a YouTube video?" with an Article URL](docs/youtube-answer.png)
+
 ## Delta detection
 
 Each document in the store carries `article_id` and `sha256` of its Markdown as metadata. Every run compares the scraped articles against that:
