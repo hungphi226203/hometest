@@ -1,7 +1,3 @@
-"""
-Gemini File Search Store. Store la nguon su that cho delta: moi document
-mang metadata article_id + sha256, nen job khong can state file local.
-"""
 import logging
 import math
 import time
@@ -37,12 +33,11 @@ def get_or_create_store(client: genai.Client):
 
 
 def list_documents(client: genai.Client, store_name: str) -> dict[str, list[dict]]:
-    """{ article_id: [ {name, sha256, failed}, ... ] }"""
     docs: dict[str, list[dict]] = {}
     for doc in client.file_search_stores.documents.list(parent=store_name, config={"page_size": 20}):
         meta = {m.key: m.string_value for m in doc.custom_metadata or []}
         if "article_id" not in meta:
-            continue  # khong phai do job nay upload
+            continue
         docs.setdefault(meta["article_id"], []).append({
             "name":   doc.name,
             "sha256": meta.get("sha256"),
@@ -52,7 +47,6 @@ def list_documents(client: genai.Client, store_name: str) -> dict[str, list[dict
 
 
 def upload(client: genai.Client, store_name: str, path: Path, article: dict) -> None:
-    """Upload mot file .md va cho den khi index xong."""
     operation = client.file_search_stores.upload_to_file_search_store(
         file_search_store_name=store_name,
         file=str(path),
@@ -83,11 +77,9 @@ def upload(client: genai.Client, store_name: str, path: Path, article: dict) -> 
 
 
 def delete(client: genai.Client, document_name: str) -> None:
-    # force: xoa ca cac chunk cua document
     client.file_search_stores.documents.delete(name=document_name, config={"force": True})
 
 
 def estimate_chunks(text: str) -> int:
-    """API khong tra ve so chunk, nen uoc tinh (~4 ky tu = 1 token)."""
     tokens = len(text) / 4
     return max(1, math.ceil((tokens - CHUNK_OVERLAP) / (CHUNK_TOKENS - CHUNK_OVERLAP)))

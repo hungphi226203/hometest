@@ -1,4 +1,3 @@
-"""Delta sync: articles -> File Search Store."""
 import hashlib
 import logging
 import re
@@ -15,7 +14,6 @@ WORKERS = 8
 
 def slug_filename(article: dict) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", article["title"].lower()).strip("-")[:80]
-    # id o cuoi de hai bai trung tieu de khong ghi de nhau
     return f"{slug}-{article['id']}.md" if slug else f"{article['id']}.md"
 
 
@@ -29,14 +27,13 @@ def save_markdown(articles: list[dict]) -> None:
 
 
 def compute_delta(articles: list[dict], remote: dict) -> tuple[list, list, list, list]:
-    """Tra ve (added, updated, skipped, stale_document_names)."""
     added, updated, skipped, stale = [], [], [], []
     for art in articles:
         docs = remote.get(str(art["id"]), [])
         current = next((d for d in docs if d["sha256"] == art["sha256"] and not d["failed"]), None)
         if current:
             skipped.append(art)
-            stale += [d["name"] for d in docs if d is not current]  # ban trung
+            stale += [d["name"] for d in docs if d is not current]
         elif docs:
             art["old"] = [d["name"] for d in docs]
             updated.append(art)
@@ -46,7 +43,6 @@ def compute_delta(articles: list[dict], remote: dict) -> tuple[list, list, list,
 
 
 def sync(articles: list[dict]) -> int:
-    """Upload phan delta. Tra ve so loi."""
     save_markdown(articles)
 
     client = store.get_client()
@@ -58,7 +54,6 @@ def sync(articles: list[dict]) -> int:
     def push(art: dict) -> bool:
         try:
             store.upload(client, name, art["path"], art)
-            # Xoa ban cu sau khi ban moi da index, de loi upload khong lam mat bai
             for old in art.get("old", []):
                 store.delete(client, old)
         except Exception as exc:
@@ -72,7 +67,6 @@ def sync(articles: list[dict]) -> int:
         results = list(pool.map(push, pending))
     embedded = [art for art, ok in zip(pending, results) if ok]
 
-    # Bai da bi go khoi Help Center. Bo qua khi MAX_ARTICLES cat bot danh sach.
     if not MAX_ARTICLES:
         ids = {str(a["id"]) for a in articles}
         stale += [d["name"] for aid, docs in remote.items() if aid not in ids for d in docs]
