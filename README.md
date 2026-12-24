@@ -83,7 +83,8 @@ Thêm secret `GEMINI_API_KEY` vào repo: **Settings → Secrets → Actions → 
 Chạy thủ công: **Actions → daily-sync → Run workflow**.
 
 ✅ [daily-sync #1 — success](https://github.com/hungphi226203/hometest/actions/runs/51244322352)  
-✅ [daily-sync #2 — success](https://github.com/hungphi226203/hometest/actions/runs/51252929793)
+✅ [daily-sync #2 — success](https://github.com/hungphi226203/hometest/actions/runs/51252929793)  
+✅ [daily-sync #3 — success](https://github.com/hungphi226203/hometest/actions/runs/51312552392)
 
 ## Bot demo
 
