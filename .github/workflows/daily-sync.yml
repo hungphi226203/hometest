@@ -2,7 +2,7 @@ name: daily-sync
 
 on:
   schedule:
-    - cron: "30 21 * * *"  # 21:30 UTC = 04:30 sang VN moi ngay
+    - cron: "30 9 * * *"   # 09:30 UTC = 16:30 VN moi ngay
   workflow_dispatch:        # cho phep chay thu cong
 
 jobs:
