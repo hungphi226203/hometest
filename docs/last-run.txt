@@ -1,4 +1,4 @@
-# Excerpt of the Railway cron run of 2026-12-24 (times in UTC).
+# Excerpt of two Railway runs on 2026-12-24 (times in UTC).
 # The 399 per-file "added:" lines are left out.
 
 2026-12-24 10:03:05,783 [INFO] === zk-bot-sync start ===
@@ -9,3 +9,13 @@
 2026-12-24 10:07:07,432 [INFO] Result: added=399 | updated=0 | skipped=0 | deleted=0 | errors=0
 2026-12-24 10:07:07,432 [INFO] Embedded: files=399 | chunks~2004 (estimated, 400 tokens/chunk, 40 overlap)
 2026-12-24 10:07:07,435 [INFO] === zk-bot-sync done ===
+
+# Next run (Run now): nothing changed, so nothing was uploaded.
+
+2026-12-24 10:55:44,397 [INFO] === zk-bot-sync start ===
+2026-12-24 10:55:44,397 [INFO] Fetching articles from https://support.optisigns.com/api/v2/help_center/articles.json ...
+2026-12-24 10:55:47,590 [INFO] Fetch xong: 399 bai.
+2026-12-24 10:55:51,833 [INFO] Delta: added=0 | updated=0 | skipped=399
+2026-12-24 10:55:51,833 [INFO] Result: added=0 | updated=0 | skipped=399 | deleted=0 | errors=0
+2026-12-24 10:55:51,833 [INFO] Embedded: files=0 | chunks~0 (estimated, 400 tokens/chunk, 40 overlap)
+2026-12-24 10:55:51,835 [INFO] === zk-bot-sync done ===
