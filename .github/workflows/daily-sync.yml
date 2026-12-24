@@ -2,8 +2,8 @@ name: daily-sync
 
 on:
   schedule:
-    - cron: "40 7 * * *"   # 07:40 UTC = 14:40 VN moi ngay
-  workflow_dispatch:       
+    - cron: "0 2 * * *"   # 02:00 UTC = 09:00 VN moi ngay
+  workflow_dispatch:        # cho phep chay thu cong
 
 jobs:
   sync:
@@ -13,17 +13,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ hashFiles('requirements.txt') }}
-
       - name: Restore state from previous run
         uses: actions/cache/restore@v4
         with:
@@ -31,15 +20,22 @@ jobs:
           key: sync-state-latest
           restore-keys: sync-state-
 
-      - name: Install dependencies and run sync
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ZENDESK_BASE_URL: https://support.optisigns.com
-          DOCS_DIR: data
-          STATE_FILE: state/state.json
-          MAX_ARTICLES: "0"
-          LOG_LEVEL: INFO
-        run: pip install -r requirements.txt && python -m src.main
+      - name: Build Docker image
+        run: docker build -t zk-bot-sync-8h .
+
+      - name: Run sync in Docker
+        run: |
+          mkdir -p state data
+          docker run --rm \
+            -e GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} \
+            -e ZENDESK_BASE_URL=https://support.optisigns.com \
+            -e DOCS_DIR=/app/data \
+            -e STATE_FILE=/app/state/state.json \
+            -e MAX_ARTICLES=0 \
+            -e LOG_LEVEL=INFO \
+            -v ${{ github.workspace }}/state:/app/state \
+            -v ${{ github.workspace }}/data:/app/data \
+            zk-bot-sync-8h
 
       - name: Save state for next run
         uses: actions/cache/save@v4
