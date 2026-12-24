@@ -24,7 +24,7 @@ One article per document, split by File Search into 400-token chunks with 40 tok
 
 ## Daily job logs
 
-Railway runs the job daily at 10:00 UTC: [last run log](docs/last-run.txt).
+Railway runs the job daily at 17:00 PM: [last run log](docs/last-run.txt).
 
 ## Sample answer
 
