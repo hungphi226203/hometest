@@ -10,17 +10,12 @@ API_URL = f"{ZENDESK_BASE_URL}/api/v2/help_center/articles.json"
 
 
 def _clean_md(html: str, title: str, url: str) -> str:
-    """Chuyen HTML -> Markdown, them header + source URL."""
     body = md(html or "", heading_style="ATX").strip()
     body = re.sub(r"\n{3,}", "\n\n", body)
     return f"# {title}\n\nArticle URL: {url}\n\n{body}\n"
 
 
 def fetch_articles() -> list[dict]:
-    """
-    Goi public Zendesk API, phan trang het.
-    Tra ve list dict: id, title, body_md, article_url, updated_at
-    """
     logger.info("Fetching articles from %s ...", API_URL)
     results = []
     url = API_URL
@@ -45,7 +40,6 @@ def fetch_articles() -> list[dict]:
             if MAX_ARTICLES and len(results) >= MAX_ARTICLES:
                 logger.info("Dat gioi han MAX_ARTICLES=%d, dung fetch.", MAX_ARTICLES)
                 return results
-        # params chi dung cho request dau, next_page da co san params
         params = {}
         url = data.get("next_page")
 

@@ -40,7 +40,7 @@ One article per document. File Search splits it into chunks of up to **400 token
 
 ## Daily job
 
-Railway cron `0 10 * * *` (10:00 UTC, 17:00 Vietnam). The GitHub Actions workflow `daily-sync` uses the same schedule; run only one of the two, or they may upload the same article twice (the next run removes duplicates).
+Railway cron `0 10 * * *` (10:00 UTC, 17:00 Vietnam).
 
 Last run: [docs/last-run.txt](docs/last-run.txt).
 

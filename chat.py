@@ -1,8 +1,3 @@
-"""
-OptiBot CLI, tra loi tu File Search Store.
-  python chat.py "How do I add a YouTube video?"   # mot cau
-  python chat.py                                   # chat, go 'exit' de thoat
-"""
 import os
 import sys
 
@@ -20,7 +15,6 @@ MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
 
 def with_citations(response) -> str:
-    """Chunk giua bai khong chua dong URL, nen lay URL tu metadata khi model khong cite."""
     answer = response.text or "(no answer)"
     if "Article URL:" in answer:
         return answer
