@@ -6,5 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
+COPY main.py chat.py ./
 
-CMD ["python", "-m", "src.main"]
+ENTRYPOINT ["python"]
+CMD ["main.py"]

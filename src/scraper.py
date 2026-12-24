@@ -13,7 +13,7 @@ def _clean_md(html: str, title: str, url: str) -> str:
     """Chuyen HTML -> Markdown, them header + source URL."""
     body = md(html or "", heading_style="ATX").strip()
     body = re.sub(r"\n{3,}", "\n\n", body)
-    return f"# {title}\n\nSource: {url}\n\n{body}\n"
+    return f"# {title}\n\nArticle URL: {url}\n\n{body}\n"
 
 
 def fetch_articles() -> list[dict]:
